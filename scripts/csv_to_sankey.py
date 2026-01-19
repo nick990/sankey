@@ -8,17 +8,6 @@ from typing import Dict, Iterable, List, Tuple
 
 
 FINAL_LINE = "budget [*] risparmi"
-IN_KEYWORDS = {"in", "entrata", "entrate"}
-OUT_KEYWORDS = {"out", "uscita", "uscite"}
-
-
-def _normalize_in_out(value: str) -> str:
-    normalized = value.strip().lower()
-    if normalized in IN_KEYWORDS:
-        return "in"
-    if normalized in OUT_KEYWORDS:
-        return "out"
-    raise ValueError(f"Valore in/out non valido: {value!r}")
 
 
 def _parse_number(value: str) -> Decimal:
@@ -60,7 +49,9 @@ def _load_rows(csv_path: str) -> List[Tuple[List[str], str, Decimal]]:
             categoria = (row.get("categoria") or "").strip()
             if not categoria:
                 raise ValueError(f"Categoria mancante alla riga {index}")
-            direction = _normalize_in_out(row.get("in_out") or "")
+            direction = (row.get("in_out") or "").strip().lower()
+            if direction not in {"in", "out"}:
+                raise ValueError(f"Valore in/out non valido: {direction!r}")
             valore = _parse_number(row.get("valore") or "")
             rows.append((_split_category(categoria), direction, valore))
         return rows
